@@ -27,6 +27,7 @@ services:
       - ./db:/docker-entrypoint-initdb.d:ro
       - db_data:/var/lib/mysql
       - ./config/mysql/bastionament.cnf:/etc/mysql/conf.d/bastionament.cnf:ro
+      - ./config/mysql/diccionari.txt:/etc/mysql/diccionari.txt:ro
     # mysql no arrenca fins que app ha generat tots els .sql
     depends_on:
       app:

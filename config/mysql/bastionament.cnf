@@ -15,3 +15,8 @@ password_reuse_interval = 460
 password_require_current = ON
 # CIS 6.4 
 log-raw = OFF
+# CIS 7.5
+loose-validate_password.length = 15
+loose-validate_password.check_user_name = ON
+loose-validate_password.policy = STRONG
+loose-validate_password.dictionary_file = /etc/mysql/diccionari.txt
