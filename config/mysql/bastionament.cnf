@@ -2,3 +2,16 @@
 
 # CIS 4.9
 sql_mode = ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION,STRICT_ALL_TABLES
+# CIS 8.1
+require_secure_transport = ON
+# CIS 8.3
+max_user_connections = 4
+# CIS 7.4
+default_password_lifetime = 120
+# CIS 2.8 
+password_history = 120
+password_reuse_interval = 460
+# CIS 2.9 
+password_require_current = ON
+# CIS 6.4 
+log-raw = OFF
