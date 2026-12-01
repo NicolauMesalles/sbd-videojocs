@@ -30,6 +30,8 @@ services:
     depends_on:
       app:
         condition: service_completed_successfully
+    environment: 
+      MYSQL_ROOT_HOST: localhost
 
 volumes:
   db_data:
