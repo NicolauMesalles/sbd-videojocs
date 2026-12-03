@@ -26,10 +26,14 @@ services:
     volumes:
       - ./db:/docker-entrypoint-initdb.d:ro
       - db_data:/var/lib/mysql
+      - ./config/mysql/bastionament.cnf:/etc/mysql/conf.d/bastionament.cnf:ro
+      - ./config/mysql/diccionari.txt:/etc/mysql/diccionari.txt:ro
     # mysql no arrenca fins que app ha generat tots els .sql
     depends_on:
       app:
         condition: service_completed_successfully
+    environment: 
+      MYSQL_ROOT_HOST: localhost
 
 volumes:
   db_data:
