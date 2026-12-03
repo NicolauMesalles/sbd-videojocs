@@ -211,3 +211,23 @@ Cada guió té dues parts (el problema i la solució) i acaba restaurant les dad
 El guió 04 necessita els procediments de `db/13_transaccions.sql`. A la part 2, la sessió B es queda esperant fins que la sessió A fa `COMMIT`; si passen més de 50 segons falla amb l'error 1205.
 
 Les captures de cada prova són a `docs/evidencies/M1/aillament/`, en una carpeta per guió, amb la solució a la subcarpeta `solucio/`.
+
+## Matriu RBAC (M2)
+
+S = SELECT, U = UPDATE, E = EXECUTE, — = cap privilegi.
+
+| Rol | v_perfil_usuaris | v_tutors | v_compres_jugador | v_missatges_denunciats | v_gestio_usuaris | v_moderacio_denuncies | comprar_objecte | recarregar_monedes |
+|---|---|---|---|---|---|---|---|---|
+| Administrador | S | S | — | S | S, U(id_rol, estat) | S | — | — |
+| Moderador | S | — | — | S | — | S, U(estat, id_moderador) | — | — |
+| Auditor | S | S | — | — | — | S | — | — |
+| Jugador | — | — | S | — | — | — | E | E |
+| Aplicació | S | — | — | — | — | — | E | E |
+
+| Compte | Rol |
+|---|---|
+| santanaelena | rol_administrador |
+| renatobartolome | rol_moderador |
+| ojedajuan-jose | rol_auditor |
+| jordiarranz / hroura | rol_jugador |
+| (compte de l'app, M3) | rol_aplicacio |
