@@ -15,6 +15,7 @@ Projecte de SBD (cas 4): base de dades MySQL per a una plataforma de videojocs o
 ├── docs/             documentació (diagrama E-R, informes de fita i evidències)
 ├── proves/           guions de les proves de M1, per executar a mà pas a pas
 ├── backup/           còpies de seguretat
+├── config/           configuració de MySQL i diccionari de contrasenyes
 ├── compose.yml       serveis de Docker
 ├── .env.example      plantilla de variables d'entorn
 └── requirements.txt  dependències de Python
@@ -30,7 +31,7 @@ Cal tenir Docker amb Docker Compose.
    cp .env.example .env
    ```
 
-   `PROVES_PASSWORD` és la contrasenya dels quatre comptes de prova de M1 i no pot portar cometes simples. Si falta, MySQL arrenca igualment però els comptes no es creen.
+   `PROVES_PASSWORD` és la contrasenya dels cinc comptes de prova. Ha de complir la política de contrasenyes: com a mínim 15 caràcters, amb una majúscula, una minúscula, un número i un símbol, sense cap paraula del diccionari i sense cometes simples. Si falta o no compleix, els comptes no es creen i MySQL no acaba d'arrencar.
 
 2. Arrencar-ho tot:
 
@@ -163,6 +164,8 @@ Després cal recrear el volum (`docker compose down -v`) perquè MySQL torni a c
 | `renatobartolome` | moderador, id 3 | `v_perfil_usuaris`, `v_missatges_denunciats` |
 | `ojedajuan-jose` | auditor, id 11 | `v_perfil_usuaris`, `v_tutors` |
 
+A M2 els comptes passen a `localhost`, se n'hi afegeix un cinquè (`santanaelena`, administrador, id 1) i els permisos ja no es donen directament al compte: els reben pel rol (vegeu [Matriu RBAC (M2)](#matriu-rbac-m2)).
+
 Per entrar amb un d'aquests comptes:
 
 ```bash
@@ -211,6 +214,49 @@ Cada guió té dues parts (el problema i la solució) i acaba restaurant les dad
 El guió 04 necessita els procediments de `db/13_transaccions.sql`. A la part 2, la sessió B es queda esperant fins que la sessió A fa `COMMIT`; si passen més de 50 segons falla amb l'error 1205.
 
 Les captures de cada prova són a `docs/evidencies/M1/aillament/`, en una carpeta per guió, amb la solució a la subcarpeta `solucio/`.
+
+## Bastionament i CIS (M2)
+
+### Configuració
+
+`config/mysql/bastionament.cnf` es munta a `/etc/mysql/conf.d/` només de lectura, i MySQL el llegeix en arrencar. Cada opció porta a sobre, en un comentari, el número del control CIS que resol.
+
+`config/mysql/diccionari.txt` és la llista de paraules que `validate_password` no deixa posar dins d'una contrasenya.
+
+### Root
+
+Només existeix `root@localhost`, perquè el compose posa `MYSQL_ROOT_HOST: localhost`. Des de fora del contenidor root no pot entrar. Per fer-ho cal entrar-hi amb la mateixa comanda de la posada en marxa:
+
+```bash
+docker exec -it BBDD_Videojocs mysql -u root -p plataforma_jocs
+```
+
+### Contrasenyes i comptes
+
+`db/00_validate.sql` instal·la `validate_password` abans que es creï cap compte. La política és STRONG, amb un mínim de 15 caràcters, sense el nom d'usuari i sense paraules del diccionari.
+
+Ja no hi ha `MYSQL_USER`, així que cap compte té `ALL` sobre la base de dades. L'únic compte amb tots els permisos és root, i només en local.
+
+Tots els comptes de prova són a `localhost`. S'hi entra igual que amb root, canviant `-u root` pel nom del compte.
+
+### Controls CIS
+
+Hem revisat 12 controls del CIS Oracle MySQL Enterprise Edition 8.0 Benchmark v1.5.0. Les captures són a `docs/evidencies/M2/cis/abans/` i `docs/evidencies/M2/cis/despres/`.
+
+| Control | Què comprova |
+|---|---|
+| 2.8 | no es poden repetir contrasenyes antigues |
+| 2.9 | cal la contrasenya actual per canviar-la |
+| 4.2 | no hi ha base de dades de prova |
+| 4.8 | `secure_file_priv` limitat a una carpeta |
+| 4.9 | `sql_mode` inclou `STRICT_ALL_TABLES` |
+| 6.4 | `log-raw` a OFF al fitxer de configuració |
+| 7.4 | les contrasenyes caduquen |
+| 7.5 | política de contrasenyes (`validate_password`) |
+| 7.6 | cap compte amb host `'%'` |
+| 7.7 | no hi ha comptes anònims |
+| 8.1 | només connexions xifrades |
+| 8.3 | límit de connexions per usuari |
 
 ## Matriu RBAC (M2)
 
