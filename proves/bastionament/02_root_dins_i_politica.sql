@@ -8,10 +8,10 @@ SELECT user, host FROM mysql.user WHERE user = 'root';
 CREATE USER 'prova_feble'@'localhost' IDENTIFIED BY 'abc123';
 
 -- llarga pero porta una paraula del diccionari (password)
-CREATE USER 'prova_feble'@'localhost' IDENTIFIED BY 'Password-Segura-2026!';
+CREATE USER 'prova_feble2'@'localhost' IDENTIFIED BY 'Password-Segura-2026!';
 
 -- no porta simbols
-CREATE USER 'prova_feble'@'localhost' IDENTIFIED BY 'ContrasenyaLlarga2026';
+CREATE USER 'prova_feble3'@'localhost' IDENTIFIED BY 'ContrasenyaLlarga2026';
 
 -- la politica de contrasenyes q esta activa
 SHOW VARIABLES LIKE 'validate_password.%';
