@@ -13,7 +13,7 @@ Projecte de SBD (cas 4): base de dades MySQL per a una plataforma de videojocs o
 ├── app/              scripts Python que generen les dades de prova
 ├── db/               scripts SQL que MySQL executa en ordre en arrencar
 ├── docs/             documentació (diagrama E-R, informes de fita i evidències)
-├── proves/           guions de les proves de M1, per executar a mà pas a pas
+├── proves/           guions de les proves de M1 i M2, per executar a mà pas a pas
 ├── backup/           còpies de seguretat
 ├── config/           configuració de MySQL i diccionari de contrasenyes
 ├── compose.yml       serveis de Docker
@@ -277,3 +277,27 @@ S = SELECT, U = UPDATE, E = EXECUTE, — = cap privilegi.
 | ojedajuan-jose | rol_auditor |
 | jordiarranz / hroura | rol_jugador |
 | (compte de l'app, M3) | rol_aplicacio |
+
+## Proves de permisos i bastionament (M2)
+
+Els guions de `proves/rbac/` s'executen amb el compte de cada rol, entrant igual que amb root però canviant `-u root` pel compte que diu la taula:
+
+```bash
+docker exec -it BBDD_Videojocs mysql -u santanaelena -p plataforma_jocs
+```
+
+| Guió | Compte | Què prova |
+|---|---|---|
+| `01_administrador.sql` | `santanaelena` | veu i canvia només `id_rol` i `estat` per `v_gestio_usuaris`; la resta ha de donar error |
+| `02_moderador.sql` | `renatobartolome` | resol denúncies sense veure qui les ha fet |
+| `03_auditor.sql` | `ojedajuan-jose` | només pot llegir |
+| `04_jugador_13.sql` | `jordiarranz` | compra i recarrega amb el seu id; amb el d'un altre jugador dona l'error 1644 |
+| `05_jugador_15.sql` | `hroura` | només veu les seves compres |
+| `06_aplicacio.sql` | root | mira els permisos del rol `rol_aplicacio` (el compte arriba a M3) |
+| `99_restaurar.sql` | root | restaura les dades després de `04_jugador_13.sql`, perquè els procediments fan `COMMIT` |
+
+Les proves que escriuen dades acaben amb `ROLLBACK`, excepte les del jugador, que es restauren amb `99_restaurar.sql`.
+
+Els guions de `proves/bastionament/` comproven que root només entra des de dins del contenidor, que les contrasenyes febles es rebutgen (error 1819) i que un compte no pot canviar la contrasenya sense dir l'actual (`03_contrasenya_hroura.sql`, amb `hroura`). Que root no pot entrar des de fora no té guió: es veu a la captura `root_des_de_fora.png`.
+
+Les captures són a `docs/evidencies/M2/rbac/` i `docs/evidencies/M2/bastionament/`, i l'informe a `docs/SBD_Grupo4_M2.pdf`.
