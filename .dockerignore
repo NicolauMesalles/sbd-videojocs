@@ -1,0 +1,11 @@
+# el context del build no ha d'enviar el .env (contrasenyes) ni res que l'app no necessiti
+.env
+.git
+db/
+docs/
+backup/
+config/
+proves/
+logs/
+.venv/
+**/__pycache__
