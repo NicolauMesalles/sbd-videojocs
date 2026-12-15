@@ -23,6 +23,13 @@ BEGIN
 
   START TRANSACTION;
 
+  -- un jugador nomes pot operar amb el seu propi compte: EXECUTE no mira els parametres
+  -- i sense aixo un jugador podria gastar les monedes d'un altre (root i el compte de l'app passen)
+  IF EXISTS (SELECT 1 FROM usuaris WHERE nom_usuari = SUBSTRING_INDEX(USER(), '@', 1) AND id_rol = 4)
+     AND NOT EXISTS (SELECT 1 FROM usuaris WHERE id_usuari = p_id_usuari AND nom_usuari = SUBSTRING_INDEX(USER(), '@', 1)) THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Un jugador nomes pot operar amb el seu propi compte';
+  END IF;
+
   -- el for update bloqueja la fila de l'usuari fins al commit, aixi dues compres
   -- alhora del mateix usuari fan cua i no es pot gastar el mateix saldo dos cops (R12)
   SELECT estat INTO v_estat FROM usuaris WHERE id_usuari = p_id_usuari FOR UPDATE;
@@ -76,6 +83,13 @@ BEGIN
   END;
 
   START TRANSACTION;
+
+  -- un jugador nomes pot operar amb el seu propi compte: EXECUTE no mira els parametres
+  -- i sense aixo un jugador podria gastar les monedes d'un altre (root i el compte de l'app passen)
+  IF EXISTS (SELECT 1 FROM usuaris WHERE nom_usuari = SUBSTRING_INDEX(USER(), '@', 1) AND id_rol = 4)
+     AND NOT EXISTS (SELECT 1 FROM usuaris WHERE id_usuari = p_id_usuari AND nom_usuari = SUBSTRING_INDEX(USER(), '@', 1)) THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Un jugador nomes pot operar amb el seu propi compte';
+  END IF;
 
   -- tambe bloquegem l'usuari, perque una recarrega i una compra alhora no es trepitgin el saldo
   SELECT estat INTO v_estat FROM usuaris WHERE id_usuari = p_id_usuari FOR UPDATE;

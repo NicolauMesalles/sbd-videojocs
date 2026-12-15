@@ -1,2 +1,4 @@
 # els .sh de db/ els executa mysql dins el contenidor (linux): amb CRLF no arrenquen
 *.sh text eol=lf
+# el diccionari el llegeix mysql dins el contenidor (linux): amb CRLF no fa coincidir cap paraula
+config/mysql/*.txt text eol=lf
