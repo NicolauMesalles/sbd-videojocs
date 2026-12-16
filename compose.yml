@@ -4,6 +4,9 @@ services:
     container_name: filler
     image: python:3.12-slim
     working_dir: /projecte
+    # m3: gen_contrasenyes_app.py necessita PROVES_PASSWORD
+    env_file:
+      - .env
     # faker calcula algunes dates amb la zona horaria, sense fixar-la cada maquina genera dades diferents
     environment:
       TZ: UTC
@@ -32,8 +35,49 @@ services:
     depends_on:
       app:
         condition: service_completed_successfully
-    environment: 
+    environment:
       MYSQL_ROOT_HOST: localhost
+    # m3: la xarxa te una subxarxa fixa perque el compte de l'app nomes accepti aquestes ip
+    networks:
+      - xarxa_bd
+    # m3: l'app espera que mysql hagi acabat de carregar-ho tot
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+      start_period: 60s
+
+  # m3: aplicacio de consola. no arrenca amb up: s'obre amb "docker compose run --rm aplicacio"
+  aplicacio:
+    build:
+      context: .
+      dockerfile: app/Dockerfile
+    profiles: ["app"]
+    stdin_open: true
+    tty: true
+    env_file:
+      - .env
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      APP_DB_USER: app_jocs
+      APP_LOGS: /projecte/logs
+    volumes:
+      - app_logs:/projecte/logs
+      - ./proves:/projecte/proves:ro
+    networks:
+      - xarxa_bd
+    depends_on:
+      db:
+        condition: service_healthy
+
+networks:
+  xarxa_bd:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
 
 volumes:
   db_data:
+  app_logs:
