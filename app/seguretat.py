@@ -51,6 +51,13 @@ def validar_usuari(nom):
     return nom
 
 
+# es mostra abans de demanar una contrasenya nova. ha de coincidir amb validar_contrasenya_nova
+REQUISITS_CONTRASENYA = (
+    "La contrasenya ha de tenir entre 12 i 72 caràcters, una minúscula, "
+    "una majúscula i un número, i no pot contenir el nom d'usuari."
+)
+
+
 def validar_contrasenya_nova(contrasenya, nom_usuari):
     errors = []
     if len(contrasenya) < 12:

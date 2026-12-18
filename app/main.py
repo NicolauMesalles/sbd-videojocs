@@ -53,6 +53,7 @@ def registre_usuari():
     nom = seguretat.validar_nom(demanar("Nom"), "nom")
     cognoms = seguretat.validar_nom(demanar("Cognoms"), "cognoms")
     data = seguretat.validar_data_naixement(demanar("Data de naixement (AAAA-MM-DD)"))
+    print("  " + seguretat.REQUISITS_CONTRASENYA)
     contrasenya = seguretat.validar_contrasenya_nova(getpass("Contrasenya: "), nom_usuari)
     if getpass("Repeteix la contrasenya: ") != contrasenya:
         print("\n  ✗ Les contrasenyes no coincideixen.")
@@ -144,6 +145,7 @@ def missatges_rebuts(usuari):
 
 def canviar_contrasenya(usuari):
     actual = getpass("Contrasenya actual: ")
+    print("  " + seguretat.REQUISITS_CONTRASENYA)
     nova = seguretat.validar_contrasenya_nova(getpass("Contrasenya nova: "), usuari["nom_usuari"])
     if getpass("Repeteix la nova: ") != nova:
         print("\n  ✗ Les contrasenyes no coincideixen.")
