@@ -20,7 +20,11 @@ services:
 
   db:
     container_name: BBDD_Videojocs
-    image: mysql:8.4
+    # m3: la configuracio va dins de la imatge (config/mysql/Dockerfile). amb un bind mount,
+    # a windows els .cnf queden world-writable i mysql els ignora
+    build:
+      context: ./config/mysql
+    image: sbd-videojocs-db
     restart: always
     env_file:
       - .env
@@ -29,10 +33,7 @@ services:
     volumes:
       - ./db:/docker-entrypoint-initdb.d:ro
       - db_data:/var/lib/mysql
-      - ./config/mysql/bastionament.cnf:/etc/mysql/conf.d/bastionament.cnf:ro
-      - ./config/mysql/diccionari.txt:/etc/mysql/diccionari.txt:ro
-      # m3: xifrat de columnes i en repos (keyring de fitxer)
-      - ./config/mysql/xifrat.cnf:/etc/mysql/conf.d/xifrat.cnf:ro
+      # m3: keyring de fitxer per al xifrat en repos
       - ./config/mysql/keyring/mysqld.my:/usr/sbin/mysqld.my:ro
       - ./config/mysql/keyring/component_keyring_file.cnf:/usr/lib64/mysql/plugin/component_keyring_file.cnf:ro
       - db_keyring:/var/lib/mysql-keyring
