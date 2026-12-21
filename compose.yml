@@ -31,12 +31,20 @@ services:
       - db_data:/var/lib/mysql
       - ./config/mysql/bastionament.cnf:/etc/mysql/conf.d/bastionament.cnf:ro
       - ./config/mysql/diccionari.txt:/etc/mysql/diccionari.txt:ro
+      # m3: xifrat de columnes i en repos (keyring de fitxer)
+      - ./config/mysql/xifrat.cnf:/etc/mysql/conf.d/xifrat.cnf:ro
+      - ./config/mysql/keyring/mysqld.my:/usr/sbin/mysqld.my:ro
+      - ./config/mysql/keyring/component_keyring_file.cnf:/usr/lib64/mysql/plugin/component_keyring_file.cnf:ro
+      - db_keyring:/var/lib/mysql-keyring
     # mysql no arrenca fins que app ha generat tots els .sql
     depends_on:
       app:
         condition: service_completed_successfully
     environment:
       MYSQL_ROOT_HOST: localhost
+    # m3: mysql corre sempre amb el seu usuari, mai com a root. si l'entrypoint arrenca com a root
+    # crea el fitxer del keyring com a root i despres mysql no el pot llegir
+    user: mysql
     # m3: la xarxa te una subxarxa fixa perque el compte de l'app nomes accepti aquestes ip
     networks:
       - xarxa_bd
@@ -80,4 +88,5 @@ networks:
 
 volumes:
   db_data:
+  db_keyring:
   app_logs:

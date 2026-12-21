@@ -1,0 +1,12 @@
+[mysqld]
+
+# m3: AES_ENCRYPT/AES_DECRYPT amb aes-256 en mode cbc (cal un iv aleatori a cada valor)
+# per defecte es aes-128-ecb, que xifra igual dos valors iguals i deixa veure repeticions
+block_encryption_mode = aes-256-cbc
+
+# m3: xifrat en repos dels registres de innodb i del binlog
+# les claus les guarda component_keyring_file (config/mysql/keyring/)
+# les taules es xifren una a una a db/21_xifrat_repos.sql (nomes les que tenen dades sensibles)
+innodb_redo_log_encrypt = ON
+innodb_undo_log_encrypt = ON
+binlog_encryption = ON
