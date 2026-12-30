@@ -44,7 +44,7 @@ def segur(funcio, *args):
 # ---------- sense sessio ----------
 
 def registre_usuari():
-    nom_usuari = seguretat.validar_usuari(demanar("Nom d'usuari"))
+    nom_usuari = demanar("Nom d'usuari")  # VULNERABLE: sense validar
     if operacions.usuari_existeix(nom_usuari):
         print("\n  ✗ Aquest nom d'usuari ja està agafat.")
         return
@@ -64,7 +64,7 @@ def registre_usuari():
 
 
 def iniciar_sessio():
-    nom_usuari = seguretat.validar_usuari(demanar("Nom d'usuari"))
+    nom_usuari = demanar("Nom d'usuari")  # VULNERABLE: sense validar
     contrasenya = getpass("Contrasenya: ")
     usuari = operacions.iniciar_sessio(nom_usuari, contrasenya)
     if usuari is None:
@@ -77,7 +77,7 @@ def iniciar_sessio():
 
 
 def cercar():
-    text = seguretat.validar_cerca(demanar("Què busques"))
+    text = demanar("Què busques")  # VULNERABLE: sense validar
     files = operacions.cercar_objectes(text)
     if not files:
         print("\n  Cap objecte coincideix.")
@@ -183,7 +183,7 @@ def menu_sessio(usuari):
 
 
 def main():
-    print("Plataforma de videojocs · SBD Grup 4")
+    print("Plataforma de videojocs · SBD Grup 4 · BRANCA VULNERABLE (només per a les proves de SQLi)")
     while True:
         print("\n  1. Iniciar sessió\n  2. Registrar-me\n  3. Cercar objectes\n  0. Sortir")
         opcio = demanar("Opció").strip()

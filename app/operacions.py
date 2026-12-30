@@ -1,5 +1,6 @@
 # m3: totes les consultes de l'app
-# sempre parametritzades: el valor viatja separat de la sentencia i mysql mai el llegeix com a sql
+# !!! BRANCA VULNERABLE: usuari_existeix, iniciar_sessio i cercar_objectes enganxen el text de l'usuari
+# !!! dins de la sentencia (f-string). no es pot fusionar mai a development ni a main
 # l'app nomes toca les vistes v_app_* i els procediments de m1 (16_vistes_app.sql)
 
 from connexio import ErrorApp, connexio
@@ -9,7 +10,8 @@ import seguretat
 def usuari_existeix(nom_usuari):
     with connexio() as con:
         cur = con.cursor()
-        cur.execute("SELECT COUNT(*) FROM v_app_login WHERE nom_usuari = %s", (nom_usuari,))
+        # VULNERABLE: cega booleana (la resposta es lliure/agafat)
+        cur.execute(f"SELECT COUNT(*) FROM v_app_login WHERE nom_usuari = '{nom_usuari}'")
         (total,) = cur.fetchone()
         return total > 0
 
@@ -18,10 +20,10 @@ def iniciar_sessio(nom_usuari, contrasenya):
     """Torna l'usuari si el nom i la contrasenya son bons, o None. Mai diu quin dels dos ha fallat."""
     with connexio() as con:
         cur = con.cursor(dictionary=True)
+        # VULNERABLE: in-band amb UNION (entrar sense contrasenya) i cega basada en temps
         cur.execute(
             "SELECT id_usuari, nom_usuari, hash_contrasenya, estat, rol "
-            "FROM v_app_login WHERE nom_usuari = %s",
-            (nom_usuari,),
+            f"FROM v_app_login WHERE nom_usuari = '{nom_usuari}'"
         )
         fila = cur.fetchone()
 
@@ -62,11 +64,10 @@ def perfil(id_usuari):
 def cercar_objectes(text):
     with connexio() as con:
         cur = con.cursor()
-        # el % del LIKE va dins del valor, no enganxat a la sentencia
+        # VULNERABLE: in-band amb UNION (el resultat de l'atacant surt per pantalla)
         cur.execute(
             "SELECT id_objecte, nom, preu_monedes, joc FROM v_app_cataleg "
-            "WHERE nom LIKE %s ORDER BY preu_monedes LIMIT 20",
-            (f"%{text}%",),
+            f"WHERE nom LIKE '%{text}%' ORDER BY preu_monedes LIMIT 20"
         )
         return cur.fetchall()
 
