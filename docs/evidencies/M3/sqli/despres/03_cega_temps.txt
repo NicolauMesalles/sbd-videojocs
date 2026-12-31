@@ -1,0 +1,6 @@
+
+======================================================================
+Comprovació: la condició certa triga més que la falsa?
+======================================================================
+  1=1 -> 0.26 s   ·   1=2 -> 0.25 s
+  No hi ha diferència de temps. L'atac no ha funcionat.

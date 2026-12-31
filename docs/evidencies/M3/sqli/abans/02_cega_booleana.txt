@@ -1,0 +1,18 @@
+
+======================================================================
+Comprovació: la condició certa i la falsa donen respostes diferents?
+======================================================================
+  1=1 -> agafat   ·   1=2 -> lliure
+
+======================================================================
+Usuari de MySQL que fa servir l'app
+======================================================================
+
+  app_jocs@172.30.0.%
+
+======================================================================
+Hash de la contrasenya de l'administrador (santanaelena)
+======================================================================
+
+  $2b$12$k6HemaJvf4nSl.HuovOZduoQmAXY0MRVNe9dIXVg7FWVi6mG3DaOS
+  És bcrypt amb cost 12: amb el hash no n'hi ha prou per entrar, caldria trencar-lo (tasca 5).

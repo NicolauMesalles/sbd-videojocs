@@ -1,0 +1,6 @@
+
+======================================================================
+Comprovació: la condició certa i la falsa donen respostes diferents?
+======================================================================
+  1=1 -> lliure   ·   1=2 -> lliure
+  Les dues respostes són iguals: no hi ha oracle. L'atac no ha funcionat.
