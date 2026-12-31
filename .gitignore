@@ -2,3 +2,11 @@
 app/prova_tutors.sql
 .venv/
 __pycache__/
+
+# m3: el genera app/gen_contrasenyes_app.py amb PROVES_PASSWORD i porta hashos: no es puja
+db/18_contrasenyes_app.sql
+# m3: registre de l'app
+logs/
+# m0 R03: els dumps no han d'acabar mai al repositori
+backup/*
+!backup/.gitkeep

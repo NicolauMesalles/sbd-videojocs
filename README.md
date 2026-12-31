@@ -10,7 +10,7 @@ Projecte de SBD (cas 4): base de dades MySQL per a una plataforma de videojocs o
 
 ```
 .
-├── app/              scripts Python que generen les dades de prova
+├── app/              aplicació de consola (M3) i scripts Python que generen les dades de prova
 ├── db/               scripts SQL que MySQL executa en ordre en arrencar
 ├── docs/             documentació (diagrama E-R, informes de fita i evidències)
 ├── proves/           guions de les proves de M1 i M2, per executar a mà pas a pas
@@ -30,6 +30,8 @@ Cal tenir Docker amb Docker Compose.
    ```bash
    cp .env.example .env
    ```
+
+   `APP_DB_PASSWORD` és la contrasenya del compte de MySQL de l'aplicació i `XIFRAT_CLAU` la frase d'on surt la clau de les columnes xifrades (M3). Totes dues han de complir la mateixa política que `PROVES_PASSWORD` i no poden tenir cometes simples.
 
    `PROVES_PASSWORD` és la contrasenya dels cinc comptes de prova. Ha de complir la política de contrasenyes: com a mínim 15 caràcters, amb una majúscula, una minúscula, un número i un símbol, sense cap paraula del diccionari i sense cometes simples. Si falta o no compleix, els comptes no es creen i MySQL no acaba d'arrencar.
 
@@ -301,3 +303,111 @@ Les proves que escriuen dades acaben amb `ROLLBACK`, excepte les del jugador, qu
 Els guions de `proves/bastionament/` comproven que root només entra des de dins del contenidor, que les contrasenyes febles es rebutgen (error 1819) i que un compte no pot canviar la contrasenya sense dir l'actual (`03_contrasenya_hroura.sql`, amb `hroura`). Que root no pot entrar des de fora no té guió: es veu a la captura `root_des_de_fora.png`.
 
 Les captures són a `docs/evidencies/M2/rbac/` i `docs/evidencies/M2/bastionament/`, i l'informe a `docs/SBD_Grupo4_M2.pdf`.
+
+## Permisos nous (M3)
+
+A M3 la matriu RBAC creix amb les vistes de l'aplicació i de l'emmascarament. S = SELECT, U = UPDATE, I = INSERT.
+
+| Vista (M3) | Administrador | Moderador | Auditor | Jugador | Aplicació |
+|---|---|---|---|---|---|
+| `v_tutors_complet` | S | — | — | — | — |
+| `v_tutors_emmascarat` | — | — | S | — | — |
+| `v_metodes_emmascarat` | S | — | S | — | — |
+| `v_app_login` | — | — | — | — | S, U(hash_contrasenya) |
+| `v_app_registre` | — | — | — | — | I |
+| `v_app_perfil`, `v_app_cataleg`, `v_app_compres`, `v_app_metodes`, `v_app_missatges_rebuts` | — | — | — | — | S |
+| `v_app_missatges` | — | — | — | — | I(contingut, id_emissor, id_receptor) |
+
+| Compte (M3) | Rol | Des d'on |
+|---|---|---|
+| app_jocs | rol_aplicacio | només des de la xarxa del projecte (`172.30.0.%`) i amb TLS |
+
+## Aplicació de consola (M3)
+
+### Com s'obre
+
+L'aplicació corre en un contenidor propi. No arrenca amb `docker compose up`: s'obre quan es necessita, amb la base de dades ja en marxa.
+
+```bash
+docker compose up -d
+docker compose run --rm aplicacio
+```
+
+La primera vegada construeix la imatge (`app/Dockerfile`) i espera que MySQL hagi acabat de carregar-ho tot.
+
+Els cinc usuaris de prova entren amb el seu `nom_usuari` i la contrasenya `PROVES_PASSWORD` del `.env`. També es pot crear un jugador nou des del menú "Registrar-me". La resta d'usuaris de Faker no poden entrar: el seu hash és un valor aleatori, no un bcrypt.
+
+### Què fa
+
+| Opció | Llegeix o escriu | Com |
+|---|---|---|
+| Registrar-me | escriu | `INSERT` a `v_app_registre` (només deixa crear jugadors) |
+| Iniciar sessió | llegeix | `v_app_login` i bcrypt a Python |
+| Veure el perfil i el saldo | llegeix | `v_app_perfil` |
+| Cercar objectes | llegeix | `v_app_cataleg` |
+| Comprar un objecte | escriu | procediment `comprar_objecte` (M1) |
+| Recarregar monedes | escriu | procediment `recarregar_monedes` (M1) |
+| Les meves compres | llegeix | `v_app_compres` |
+| Enviar un missatge / missatges rebuts | escriu / llegeix | `v_app_missatges` i `v_app_missatges_rebuts` |
+| Canviar la contrasenya | escriu | `UPDATE` de `hash_contrasenya` a `v_app_login` |
+
+### Seguretat de l'aplicació
+
+- **Credencials:** l'app llegeix la connexió de l'entorn (`.env`). Al codi no hi ha cap contrasenya. El build no envia el `.env` a la imatge (`.dockerignore`).
+- **Compte de MySQL propi:** `app_jocs` (`db/17_compte_aplicacio.sh`) només rep `rol_aplicacio`, només entra des de la xarxa del projecte i sempre amb TLS. No toca cap taula, només les vistes `v_app_*` (`db/16_vistes_app.sql`) i els dos procediments de M1.
+- **Errors:** l'usuari només veu frases com "No s'ha pogut completar l'operació". L'error de MySQL, amb el codi i el missatge, va al registre `/projecte/logs/app.log`, dins del volum `app_logs`:
+
+  ```bash
+  docker compose run --rm aplicacio cat /projecte/logs/app.log
+  ```
+
+- **Contrasenyes:** bcrypt amb cost 12 i una sal aleatòria per a cada usuari (`app/seguretat.py`). Si l'usuari no existeix, també es calcula un bcrypt, perquè el temps de resposta no digui quins noms existeixen.
+- **Consultes:** totes parametritzades (`app/operacions.py`), i tot el que escriu l'usuari es valida abans (`app/seguretat.py`).
+
+## Injecció SQL (M3)
+
+La branca `vulnerable` té la mateixa aplicació, però tres consultes enganxen el text de l'usuari dins de la sentència i el menú no el valida. **No s'ha de fusionar mai.**
+
+| Funció | Consulta vulnerable | Tècnica |
+|---|---|---|
+| Cercar objectes | `... WHERE nom LIKE '%{text}%'` | in-band amb `UNION` |
+| Registre: el nom està lliure? | `... WHERE nom_usuari = '{nom}'` | cega booleana |
+| Iniciar sessió | `... WHERE nom_usuari = '{nom}'` | cega basada en temps, i `UNION` per entrar sense contrasenya |
+
+Els atacs són a `proves/sqli/` (vegeu el seu README). Sobre `vulnerable` funcionen i sobre `main` fallen:
+
+```bash
+git switch vulnerable
+docker compose run --rm --build aplicacio python /projecte/proves/sqli/01_inband_union.py
+git switch main
+docker compose run --rm --build aplicacio python /projecte/proves/sqli/01_inband_union.py
+```
+
+## Xifrat (M3)
+
+### Columnes xifrades
+
+`db/19_xifrat_columnes.sh` xifra `tutors.dni`, `tutors.telefon` i `metodes_pagament.titular` amb AES-256-CBC (`config/mysql/xifrat.cnf`). Cada valor porta el seu IV aleatori de 16 bytes al davant. La clau és el SHA-256 de `XIFRAT_CLAU` i es guarda a l'esquema `seguretat`, on no té permís cap rol. El `UNIQUE` del DNI es manté amb `dni_cerca`, un hash amb clau del DNI.
+
+### Emmascarament
+
+| Vista | Qui | Què veu |
+|---|---|---|
+| `v_tutors_complet` | administrador | DNI, email i telèfon sencers |
+| `v_tutors_emmascarat` | auditor | `*****223N`, `j***@example.net`, `******001` |
+| `v_metodes_emmascarat` | administrador i auditor | titular `A*** V***` i els 4 últims dígits |
+
+### Xifrat en repòs
+
+MySQL carrega `component_keyring_file` en arrencar (`config/mysql/keyring/`). Les claus es guarden al volum `db_keyring`. `db/21_xifrat_repos.sql` xifra els tablespaces de les taules amb dades confidencials o restringides i el tablespace `mysql`. `jocs`, `objectes` i `rols` són públiques i no es xifren. Els registres redo i undo i el binlog també van xifrats.
+
+Per comprovar-ho:
+
+```bash
+docker exec -it BBDD_Videojocs mysql -u root -p -e "SELECT NAME, ENCRYPTION FROM information_schema.INNODB_TABLESPACES WHERE NAME LIKE 'plataforma_jocs/%' OR NAME = 'mysql';"
+docker exec BBDD_Videojocs sh -c 'grep -c example.net /var/lib/mysql/plataforma_jocs/tutors.ibd'
+```
+
+El segon ha de donar `0`: al fitxer del disc ja no es pot llegir cap email.
+
+El contenidor de MySQL corre amb l'usuari `mysql` (`user: mysql` al compose), perquè l'entrypoint no creï el fitxer del keyring com a root.

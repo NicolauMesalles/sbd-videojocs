@@ -1,0 +1,19 @@
+Plataforma de videojocs · SBD Grup 4 · BRANCA VULNERABLE (només per a les proves de SQLi)
+
+  1. Iniciar sessió
+  2. Registrar-me
+  3. Cercar objectes
+  0. Sortir
+Opció: Què busques: 
+    id  objecte                          preu  joc
+     1  santanaelena                        0  $2b$12$k6HemaJvf4nSl.HuovOZduoQmAXY0MRVNe9dIXVg7FWVi6mG3DaOS
+     3  renatobartolome                     0  $2b$12$vHIzqwVksvwge2t/IhaG8e0wAfTUBNOpNlTy1hSiwEn5i/u4Brd86
+    11  ojedajuan-jose                      0  $2b$12$cNHgdb2sWYlNXVo/Wrg4vuozALqbaBOMoMOFwTgKKnI4PAvb/HgXW
+    13  jordiarranz                         0  $2b$12$2.ra7E1esSADWMpo1AkDzeg4zgoBdfR9hZ9/34N/V4CeeQKpaK6ra
+    15  hroura                              0  $2b$12$xQHDVVkNK9L/eJ5pxu6jrefv7InRAg5QcV/qD7O9T6Q6tLxkmLPOq
+
+  1. Iniciar sessió
+  2. Registrar-me
+  3. Cercar objectes
+  0. Sortir
+Opció: 

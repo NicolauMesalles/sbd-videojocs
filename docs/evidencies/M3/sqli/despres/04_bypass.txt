@@ -1,0 +1,9 @@
+
+======================================================================
+Login com a santanaelena (administrador) amb una contrasenya inventada
+======================================================================
+Usuari que escriu l'atacant:
+  zz' UNION SELECT 1, 'santanaelena', '$2b$04$JJBAJJ5ugyfHqerrnwtaxuOl2oz9eT2/Zl9VpPsgVpmU5J3abB0Zu', 'actiu', 'administrador' -- 
+Contrasenya: atacant
+
+  Usuari o contrasenya incorrectes. L'atac no ha funcionat.
