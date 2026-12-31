@@ -1,0 +1,14 @@
+Plataforma de videojocs · SBD Grup 4
+
+  1. Iniciar sessió
+  2. Registrar-me
+  3. Cercar objectes
+  0. Sortir
+Opció: Què busques: 
+  ✗ La cerca només pot tenir lletres, números, espais, guions i apòstrofs (màxim 40).
+
+  1. Iniciar sessió
+  2. Registrar-me
+  3. Cercar objectes
+  0. Sortir
+Opció: 
